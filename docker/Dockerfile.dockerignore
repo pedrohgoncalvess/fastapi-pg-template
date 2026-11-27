@@ -7,12 +7,16 @@
 .git
 .gitignore
 
-.env.example
 .env
+.env.*
+yoyo.ini
 yoyo.example.ini
 
-**\__pycache__
+**/__pycache__
+**/*.log
+.pytest_cache
 tests
 
 .venv
-readme.md
+compose.yaml
+docker/

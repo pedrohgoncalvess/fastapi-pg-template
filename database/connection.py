@@ -11,7 +11,6 @@ Note:
         if sys.platform == "win32":
             asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 """
-import sys
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
@@ -24,8 +23,11 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from log import logger
+from log import get_logger
 from utils import get_env_var
+
+
+logger = get_logger(__name__)
 
 
 class DatabaseConnection:
@@ -75,9 +77,8 @@ class DatabaseConnection:
             try:
                 yield session
                 await session.commit()
-            except Exception as error:
+            except Exception:
                 await session.rollback()
-                await logger.error("Database", f"Session error, rolled back: {error}")
                 raise
 
     @classmethod
@@ -87,13 +88,14 @@ class DatabaseConnection:
                 await session.execute(text("SELECT 1"))
             return True
         except Exception:
+            logger.exception("database_healthcheck_failed")
             return False
 
     @classmethod
     async def shutdown(cls):
         """Call once on app shutdown, not per operation."""
         if cls._engine is not None:
-            await logger.info("Database", "Connection", "Disposing engine")
             await cls._engine.dispose()
             cls._engine = None
             cls._session_maker = None
+            logger.info("database_engine_disposed")

@@ -1,0 +1,45 @@
+services:
+  template-db:
+    image: postgres:17
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-admin}
+      POSTGRES_DB: ${DB_NAME:-postgres}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "${DB_EXPORT_PORT:-5432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - backend
+
+  template-api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    env_file:
+      - .env
+    environment:
+      DB_HOST: ${DOCKER_DB_HOST:-template-db}
+      DB_PORT: ${DOCKER_DB_PORT:-5432}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-admin}
+      DB_NAME: ${DB_NAME:-postgres}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    networks:
+      - backend
+    depends_on:
+      template-db:
+        condition: service_healthy
+
+volumes:
+  pg_data:
+
+networks:
+  backend:

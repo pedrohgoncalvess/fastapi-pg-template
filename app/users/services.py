@@ -1,6 +1,6 @@
 from passlib.context import CryptContext
 
-from app.auth.models import UserCreate, UserUpdate
+from app.users.models import UserCreate, UserUpdate
 from app.auth.services import verify_password
 from app.exceptions import (
     EmailAlreadyRegistered,

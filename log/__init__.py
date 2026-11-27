@@ -1,4 +1,4 @@
-from log.config import logger
+from log.config import get_logger
 
 
-__all__ = ["logger"]
+__all__ = ["get_logger"]
